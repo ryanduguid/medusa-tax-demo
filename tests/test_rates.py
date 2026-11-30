@@ -117,6 +117,26 @@ class RateTests(unittest.TestCase):
         cart = {"items": [{"quantity": "2.000000", "unit_price": "0.100000"}]}
         self.assertEqual(medusa_client.normalize(cart)["subtotal"], Decimal("0.2"))
 
+    def test_invalid_cart_structure_and_decimal_ranges_have_diagnostics(self):
+        cases = [
+            (None, "each cart must be an object"),
+            ({"shipping_address": []}, "shipping_address must be an object"),
+            ({"items": {}}, "items must be an array"),
+            ({"items": [None]}, "each item must be an object"),
+            ({"currency_code": 42}, "currency_code must be text"),
+            ({"items": [{"unit_price": "unknown", "quantity": 1}]}, "unit_price must be a decimal number"),
+            ({"items": [{"unit_price": "0.0000001", "quantity": 1}]}, "at most six decimal places"),
+            ({"medusa_region_rate": "1.01"}, "fraction between 0 and 1"),
+        ]
+        for cart, diagnostic in cases:
+            with self.subTest(cart=cart), self.assertRaisesRegex(ValueError, diagnostic):
+                medusa_client.normalize(cart)
+
+    def test_combined_rates_must_be_keyed_by_destination(self):
+        self.skill["rules"]["combined_rates"] = []
+        with self.assertRaisesRegex(ValueError, "combined_rates must map destinations"):
+            tax_provider.check(self.cart, self.skill)
+
     def test_unknown_rule_fields_and_units(self):
         for key, value in (("rate_unit", "percent"), ("exemption_policy", "all")):
             with self.subTest(key=key):
