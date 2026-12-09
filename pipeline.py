@@ -7,7 +7,7 @@ import sys
 
 import medusa_client
 import tax_provider
-from oa_client import OAClient
+from oa_client import OAClient, format_trust
 from reporting import configure_output, safe_text
 
 STATUS = {"ok": "✅", "warn": "⚠️", "incomplete": "⚠️"}
@@ -33,8 +33,7 @@ def run(source: str, oa: OAClient) -> bool:
             complete = False
             continue
         print(f"\n🛒  cart {safe_text(c['id'])} → {safe_text(c['city'] or 'unknown city')}, {safe_text(c['state'] or 'unknown state')}")
-        trust = ("unverified sample rules" if v["provenance"] == "sample"
-                 else "provider metadata; not independently verified")
+        trust = safe_text(format_trust(skill, live=oa.live))
         print(f"    OpenAccountants → {safe_text(v.get('oa_skill_name') or 'sales-tax rates')} ({trust})")
         for label, rate_key, tax_key in (("Medusa flat", "medusa_rate", "medusa_tax"),
                                          ("Illustrative", "oa_rate", "oa_tax")):

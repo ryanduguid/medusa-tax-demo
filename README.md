@@ -38,12 +38,12 @@ before replacing the visual.
 | Chicago, IL | 6.25% | 10.25% |
 | Portland, OR | 6.00% | 0.00% |
 | Austin, TX | 8.25% | 8.25% |
-| Los Angeles, CA | 7.25% | 9.75% |
+| Los Angeles, CA | 7.25% | 10.25% |
 
-These are sample inputs, not a current-rate service. The Los Angeles entry uses
-the [CDTFA table effective 1 July 2026](https://cdtfa.ca.gov/taxes-and-fees/rates.aspx),
-checked on 26 September 2026. Recheck the applicable rate and effective date
-before using any figure outside this example.
+The Los Angeles example uses the [CDTFA city rate effective 1 October 2026](https://cdtfa.ca.gov/taxes-and-fees/rates.aspx),
+checked on 10 December 2026. On the sample $500 order, that gives $51.25
+compared with $36.25 at the supplied region rate. Check the rate and effective
+date for the actual destination before using these illustrative figures.
 
 Only an explicit state/city entry supplies a complete illustrative rate.
 An unknown destination, a state-only rate or an absent nexus entry cannot
@@ -83,8 +83,9 @@ back to sample rules after a failed live call.
 The checker accepts only `rules.schema = "illustrative-rates-v1"` with
 `rate_unit = "fraction"` and an explicit `combined_rates` destination map.
 Unsupported schemas, units and semantic fields leave the comparison incomplete.
-Provider metadata remains reported information, not independent verification.
-Bundled rules have no verifier or professional sign-off.
+Bundled rules are unverified samples. In live mode the report names an
+accountant only when the provider marks the skill as approved and supplies a
+name. This describes the skill. Review each result separately.
 
 JSON inputs and provider responses reject duplicate object properties and
 non-standard numeric constants instead of silently choosing a value.
